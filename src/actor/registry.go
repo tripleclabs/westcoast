@@ -31,6 +31,18 @@ func (r *actorRegistry) get(id string) (*actorInstance, bool) {
 	return a, ok
 }
 
+// ids returns the IDs of every registered actor. The result is a snapshot:
+// callers must tolerate an actor disappearing before they act on its ID.
+func (r *actorRegistry) ids() []string {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	out := make([]string, 0, len(r.actors))
+	for id := range r.actors {
+		out = append(out, id)
+	}
+	return out
+}
+
 func (r *actorRegistry) remove(id string) bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()

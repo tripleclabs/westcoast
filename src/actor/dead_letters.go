@@ -2,6 +2,7 @@ package actor
 
 import (
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -19,9 +20,12 @@ type DeadLetterHandler func(letter DeadLetter)
 
 // deadLetterSink collects dead letters and optionally forwards to a handler.
 type deadLetterSink struct {
-	mu      sync.RWMutex
+	mu      sync.RWMutex // guards handler only
 	handler DeadLetterHandler
-	count   uint64
+	// count is atomic, not guarded by mu: emit holds only an RLock (so that
+	// concurrent emitters don't serialize on the handler lookup), and a plain
+	// ++ under a *read* lock is a data race between concurrent emitters.
+	count atomic.Uint64
 }
 
 func newDeadLetterSink() *deadLetterSink {
@@ -35,8 +39,9 @@ func (s *deadLetterSink) setHandler(h DeadLetterHandler) {
 }
 
 func (s *deadLetterSink) emit(letter DeadLetter) {
+	s.count.Add(1)
+
 	s.mu.RLock()
-	s.count++
 	h := s.handler
 	s.mu.RUnlock()
 
@@ -47,9 +52,7 @@ func (s *deadLetterSink) emit(letter DeadLetter) {
 
 // Count returns the total number of dead letters emitted.
 func (s *deadLetterSink) Count() uint64 {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	return s.count
+	return s.count.Load()
 }
 
 func (s *deadLetterSink) emitPID(pid PID, payload any, reason string) {

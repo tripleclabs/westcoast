@@ -42,6 +42,11 @@ type actorInstance struct {
 	stopHook     LifecycleHook
 	batch        BatchConfig
 	mu           sync.RWMutex
+	// done is closed when the actor's goroutine has returned, i.e. no handler
+	// is executing any more. Stop() cannot wait on this (an actor is allowed to
+	// stop itself from inside its own handler, which would deadlock); Shutdown()
+	// does, because only the runtime's owner calls it.
+	done chan struct{}
 }
 
 // Runtime is the central actor system that manages actor lifecycles, message delivery,
@@ -361,6 +366,7 @@ func (r *Runtime) CreateActor(id string, initialState any, handler Handler, opts
 		startHook:    cfg.startHook,
 		stopHook:     cfg.stopHook,
 		batch:        cfg.batch,
+		done:         make(chan struct{}),
 	}
 	inst.status.Store(int32(ActorStartingCode))
 	if err := r.registry.put(id, inst); err != nil {
@@ -700,6 +706,10 @@ func (r *Runtime) runStopHookWithTimeout(inst *actorInstance, timeout time.Durat
 }
 
 func (r *Runtime) runActor(ctx context.Context, inst *actorInstance) {
+	// Signal completion however this goroutine exits, so Shutdown can tell the
+	// difference between "told to stop" and "has actually stopped touching things".
+	defer close(inst.done)
+
 	if err := r.runLifecycleHook(ctx, inst, LifecyclePhaseStart, inst.startHook); err != nil {
 		inst.status.Store(int32(ActorStoppedCode))
 		inst.mailbox.Close()
@@ -1388,6 +1398,40 @@ func (r *Runtime) RegisterFallbackRoute(actorID, handlerKey string) error {
 	}
 	r.routing.registerFallback(actorID, handlerKey)
 	return nil
+}
+
+// Shutdown terminates every actor in the runtime, running each stop hook, and
+// waits for their goroutines to exit. It is the counterpart to CreateActor for
+// callers that own the whole runtime: without it, dynamically created actors
+// (and any interval timers targeting them) outlive the owner's shutdown, keep
+// processing messages, and keep touching resources the owner is tearing down.
+//
+// It waits because Stop alone is not enough: Stop closes the mailbox and cancels
+// the actor's context, but a handler already executing runs to completion on its
+// own goroutine. A caller that closes a database or deletes a directory the moment
+// Stop returns races that handler.
+//
+// Blocks for at most timeout in total. Safe to call more than once; actors already
+// stopped are skipped. Actors created concurrently with Shutdown are not
+// guaranteed to be stopped. Must not be called from inside an actor handler.
+func (r *Runtime) Shutdown(timeout time.Duration) {
+	ids := r.registry.ids()
+	insts := make([]*actorInstance, 0, len(ids))
+	for _, id := range ids {
+		if inst, ok := r.registry.get(id); ok {
+			insts = append(insts, inst)
+		}
+		r.Stop(id)
+	}
+
+	deadline := time.After(timeout)
+	for _, inst := range insts {
+		select {
+		case <-inst.done:
+		case <-deadline:
+			return
+		}
+	}
 }
 
 // Stop terminates an actor, running its stop hook and cleaning up resources.
