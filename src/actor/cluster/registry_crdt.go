@@ -198,4 +198,3 @@ func (r *DistributedRegistry) AllEntries() map[string]actor.PID {
 func (r *DistributedRegistry) Close() {
 	r.data.Close()
 }
-

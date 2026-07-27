@@ -40,7 +40,7 @@ type daemonState struct {
 	spec       DaemonSpec
 	running    bool
 	replicated *replicatedConfig // non-nil for replicated daemons
-	closer     func()           // cleanup for CRDT state on stop
+	closer     func()            // cleanup for CRDT state on stop
 }
 
 // NewDaemonSetManager creates a manager for daemon actors. The cluster

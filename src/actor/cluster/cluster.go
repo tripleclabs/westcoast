@@ -603,4 +603,3 @@ func (c *Cluster) DistributedRegistry() *DistributedRegistry { return c.registry
 func (c *Cluster) NewRouter() *ClusterRouter {
 	return NewClusterRouter(c.runtime, c.registry, c)
 }
-

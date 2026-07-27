@@ -11,8 +11,8 @@ import (
 
 // System envelope type names for singleton handoff protocol.
 const (
-	singletonHandoffReqType  = "__singleton_handoff_req"
-	singletonHandoffRespType = "__singleton_handoff_resp"
+	singletonHandoffReqType   = "__singleton_handoff_req"
+	singletonHandoffRespType  = "__singleton_handoff_resp"
 	singletonDiscoverReqType  = "__singleton_discover_req"
 	singletonDiscoverRespType = "__singleton_discover_resp"
 )

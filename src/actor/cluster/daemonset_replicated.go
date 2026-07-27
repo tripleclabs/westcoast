@@ -53,6 +53,7 @@ func WithCRDTOptions(opts ...crdt.Option) RegisterReplicatedOption {
 //	        return nil
 //	    },
 //	)
+//
 // RegisterReplicated registers a daemon with CRDT-replicated typed state.
 // The codec handles serialization for wire transport — provide one that
 // matches your value type. The crdt package provides built-in codecs:
@@ -120,4 +121,3 @@ func RegisterReplicated[V any](c *Cluster, name string, codec crdt.Codec[V], han
 type replicatedConfig struct {
 	create func(replicaID crdt.ReplicaID, transport crdt.Transport, topology crdt.TopologyProvider) (state any, handler actor.Handler, closer func())
 }
-

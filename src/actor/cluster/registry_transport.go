@@ -19,8 +19,8 @@ type ClusterCRDTTransport struct {
 	replicaID crdt.ReplicaID
 	msgType   string // envelope TypeName for this transport instance
 
-	mu      sync.Mutex
-	recvFn  func(crdt.TransportMessage)
+	mu     sync.Mutex
+	recvFn func(crdt.TransportMessage)
 }
 
 // NewClusterCRDTTransport creates a CRDT transport backed by the cluster.

@@ -448,7 +448,7 @@ func (c *grpcConn) Close() error {
 	return c.cc.Close()
 }
 
-func (c *grpcConn) RemoteAddr() string          { return c.remoteAddr }
+func (c *grpcConn) RemoteAddr() string           { return c.remoteAddr }
 func (c *grpcConn) RemoteNodeID() cluster.NodeID { return c.remoteNode }
 
 // ---------------------------------------------------------------------------
@@ -470,7 +470,7 @@ func (c *grpcServerConn) Close() error {
 	return nil
 }
 
-func (c *grpcServerConn) RemoteAddr() string          { return c.remoteAddr }
+func (c *grpcServerConn) RemoteAddr() string           { return c.remoteAddr }
 func (c *grpcServerConn) RemoteNodeID() cluster.NodeID { return c.remoteNode }
 
 // ---------------------------------------------------------------------------
@@ -582,4 +582,3 @@ var (
 	_ cluster.Connection = (*grpcServerConn)(nil)
 	_ HeaderConn         = (*grpcConn)(nil)
 )
-

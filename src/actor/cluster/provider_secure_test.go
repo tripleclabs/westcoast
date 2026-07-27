@@ -20,7 +20,7 @@ func TestSecureProvider_BootstrapAndJoin(t *testing.T) {
 	c1, err := Start(ctx, rt1, Config{
 		Addr: "127.0.0.1:19100",
 		Provider: NewSecureFixedProvider(SecureFixedProviderConfig{
-			Token:   token,
+			Token:             token,
 			DataDir:           dir1,
 			HeartbeatInterval: 200 * time.Millisecond,
 		}),
@@ -35,8 +35,8 @@ func TestSecureProvider_BootstrapAndJoin(t *testing.T) {
 	c2, err := Start(ctx, rt2, Config{
 		Addr: "127.0.0.1:19200",
 		Provider: NewSecureFixedProvider(SecureFixedProviderConfig{
-			Seeds:   []string{"127.0.0.1:19101"}, // join server = cluster port + 1
-			Token:   token,
+			Seeds:             []string{"127.0.0.1:19101"}, // join server = cluster port + 1
+			Token:             token,
 			DataDir:           dir2,
 			HeartbeatInterval: 200 * time.Millisecond,
 		}),
@@ -84,7 +84,7 @@ func TestSecureProvider_WrongToken(t *testing.T) {
 	c1, err := Start(ctx, rt1, Config{
 		Addr: "127.0.0.1:19300",
 		Provider: NewSecureFixedProvider(SecureFixedProviderConfig{
-			Token:   "correct-token",
+			Token:             "correct-token",
 			DataDir:           dir1,
 			HeartbeatInterval: 200 * time.Millisecond,
 		}),
@@ -98,8 +98,8 @@ func TestSecureProvider_WrongToken(t *testing.T) {
 	_, err = Start(ctx, rt2, Config{
 		Addr: "127.0.0.1:19400",
 		Provider: NewSecureFixedProvider(SecureFixedProviderConfig{
-			Seeds:   []string{"127.0.0.1:19301"},
-			Token:   "wrong-token",
+			Seeds:             []string{"127.0.0.1:19301"},
+			Token:             "wrong-token",
 			DataDir:           dir2,
 			HeartbeatInterval: 200 * time.Millisecond,
 		}),

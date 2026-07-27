@@ -10,9 +10,9 @@ import (
 	"github.com/tripleclabs/westcoast/src/actor"
 )
 
-var _ = fmt.Sprintf  // used in TestSingleton_DistributesAcrossNodes
-var _ atomic.Int32   // used in TestSingleton_StartsOnLeader
-var _ atomic.Int64   // used in TestSingleton_TwoNodes_NoFlapping
+var _ = fmt.Sprintf // used in TestSingleton_DistributesAcrossNodes
+var _ atomic.Int32  // used in TestSingleton_StartsOnLeader
+var _ atomic.Int64  // used in TestSingleton_TwoNodes_NoFlapping
 
 func TestSingleton_StartsOnLeader(t *testing.T) {
 	election := NewRingElection("node-1")
@@ -454,4 +454,3 @@ func TestSingleton_TwoNodes_NoFlapping(t *testing.T) {
 		t.Errorf("flapping: starts=%d stops=%d", starts1.Load(), stops1.Load())
 	}
 }
-

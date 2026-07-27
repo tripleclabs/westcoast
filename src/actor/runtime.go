@@ -52,32 +52,32 @@ type actorInstance struct {
 // Runtime is the central actor system that manages actor lifecycles, message delivery,
 // supervision, routing, and cluster integration.
 type Runtime struct {
-	registry  *actorRegistry
-	names     *namedRegistry
-	emitter   EventEmitter
-	policy    SupervisorPolicy
-	metrics   metrics.Hooks
-	routing   *typeRoutingRegistry
-	now       func() time.Time
-	msgSeq    atomic.Uint64
-	eventSeq  atomic.Uint64
-	outcomes  *outcomeStore
-	resolver  PIDResolver
-	actorPID  sync.Map // actorID -> PID
-	policyMu  sync.RWMutex
-	pidPolicy PIDInteractionPolicyMode
-	askMu     sync.Mutex
-	askSeq    atomic.Uint64
-	askWait   map[string]pendingAsk
-	askReply  map[string]string
-	askClosed map[string]string
-	routerMu  sync.RWMutex
-	routers   map[string]*routerRuntimeState
-	randMu    sync.Mutex
-	randSrc   *rand.Rand
-	brokerMu  sync.RWMutex
-	brokers   map[string]*pubsubBrokerService
-	cronMu    sync.RWMutex
+	registry   *actorRegistry
+	names      *namedRegistry
+	emitter    EventEmitter
+	policy     SupervisorPolicy
+	metrics    metrics.Hooks
+	routing    *typeRoutingRegistry
+	now        func() time.Time
+	msgSeq     atomic.Uint64
+	eventSeq   atomic.Uint64
+	outcomes   *outcomeStore
+	resolver   PIDResolver
+	actorPID   sync.Map // actorID -> PID
+	policyMu   sync.RWMutex
+	pidPolicy  PIDInteractionPolicyMode
+	askMu      sync.Mutex
+	askSeq     atomic.Uint64
+	askWait    map[string]pendingAsk
+	askReply   map[string]string
+	askClosed  map[string]string
+	routerMu   sync.RWMutex
+	routers    map[string]*routerRuntimeState
+	randMu     sync.Mutex
+	randSrc    *rand.Rand
+	brokerMu   sync.RWMutex
+	brokers    map[string]*pubsubBrokerService
+	cronMu     sync.RWMutex
 	cronTimers map[string]*cronBrokerService
 
 	// Cluster integration (nil when single-node).
@@ -91,9 +91,9 @@ type Runtime struct {
 	clusterUnregister func(name string) (PID, bool)
 
 	// Cluster pubsub integration (nil when using local-only pubsub).
-	pubsubBroadcast      PubSubBroadcastFunc
-	pubsubOnSubscribe    PubSubSubscriptionFunc
-	pubsubOnUnsubscribe  PubSubSubscriptionFunc
+	pubsubBroadcast     PubSubBroadcastFunc
+	pubsubOnSubscribe   PubSubSubscriptionFunc
+	pubsubOnUnsubscribe PubSubSubscriptionFunc
 
 	// Timer management.
 	timers *timerManager

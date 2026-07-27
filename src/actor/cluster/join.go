@@ -15,15 +15,15 @@ import (
 
 // Join protocol errors.
 var (
-	ErrJoinBadToken  = errors.New("join: token verification failed")
-	ErrJoinRejected  = errors.New("join: request rejected by server")
-	ErrJoinBadMagic  = errors.New("join: invalid magic bytes")
+	ErrJoinBadToken = errors.New("join: token verification failed")
+	ErrJoinRejected = errors.New("join: request rejected by server")
+	ErrJoinBadMagic = errors.New("join: invalid magic bytes")
 )
 
 const (
-	joinMagic    = "JREQ"
-	nonceSize    = 32
-	joinTimeout  = 10 // seconds, for individual read/write ops
+	joinMagic   = "JREQ"
+	nonceSize   = 32
+	joinTimeout = 10 // seconds, for individual read/write ops
 )
 
 // JoinResponse contains the data returned by a successful join handshake.
